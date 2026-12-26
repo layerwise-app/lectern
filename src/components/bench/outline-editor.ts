@@ -247,6 +247,29 @@ export type OutlineEvents = {
   files: (files: File[]) => void;
 };
 
+/**
+ * The editor guesses the height of lines it has not drawn yet. After a long
+ * paste into a short deck the guess can put the pane far below the text, so
+ * it looks again once the real heights are known.
+ */
+const stayOnText = EditorView.updateListener.of((u) => {
+  if (!u.docChanged || Math.abs(u.state.doc.length - u.startState.doc.length) < 400) return;
+  const { view } = u;
+  let calm = 0;
+  let frames = 30;
+  const look = () => {
+    if (!view.dom.isConnected) return;
+    const box = view.scrollDOM;
+    if (box.scrollTop + box.clientHeight > view.contentDOM.offsetHeight + 4 && box.scrollTop > 0) {
+      box.scrollTop = Math.max(0, view.contentDOM.offsetHeight - box.clientHeight);
+      view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main.head, { y: 'nearest', yMargin: 44 }) });
+      calm = 0;
+    } else calm++;
+    if (calm < 5 && --frames) requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+});
+
 /** Escape lets the next Tab leave the outline, as the shortcut list says. */
 let leaving = false;
 
@@ -255,6 +278,7 @@ export function outlineExtensions(on: OutlineEvents): Extension[] {
     history({ newGroupDelay: 450 }),
     drawSelection(),
     EditorView.lineWrapping,
+    stayOnText,
     front,
     dressing,
     margin,

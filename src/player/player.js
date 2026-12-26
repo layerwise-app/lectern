@@ -90,6 +90,9 @@ const keyOf = (s) => {
   return t.length >= 4 && !COMMON.has(t) ? t : '';
 };
 
+/** The roles whose words carry a slide. */
+const BIG = ['lx-title', 'lx-figure'];
+
 /**
  * Words, numbers, and pictures that 2 slides share, largest first.
  * @param {HTMLElement} a
@@ -98,14 +101,16 @@ const keyOf = (s) => {
 function shared(a, b) {
   /** @param {HTMLElement} root */
   const words = (root) => {
-    /** @type {Map<string, { el: HTMLElement, size: number }>} */
+    /** @type {Map<string, { el: HTMLElement, size: number, big: boolean, line: string }>} */
     const m = new Map();
     root.querySelectorAll('.lx-t:not(.lx-furniture):not(.lx-code)').forEach((t) => {
       const size = parseFloat(/** @type {HTMLElement} */ (t).style.fontSize);
+      const big = BIG.some((c) => t.classList.contains(c));
+      const line = (t.textContent ?? '').trim().toLowerCase();
       t.querySelectorAll('[data-f]').forEach((el) => {
         const k = keyOf(el.textContent ?? '');
         const old = m.get(k);
-        if (k && (!old || old.size < size)) m.set(k, { el: /** @type {HTMLElement} */ (el), size });
+        if (k && (!old || old.size < size)) m.set(k, { el: /** @type {HTMLElement} */ (el), size, big, line });
       });
     });
     return m;
@@ -115,7 +120,9 @@ function shared(a, b) {
   const pairs = [];
   for (const [k, x] of wa) {
     const y = wb.get(k);
-    if (y) pairs.push({ from: x, to: y });
+    // A word both slides only mention in passing stays where it is. It
+    // travels when 1 of them sets it large, or when the whole text is the same.
+    if (y && (x.big || y.big || x.line === y.line)) pairs.push({ from: x, to: y });
   }
   pairs.sort((p, q) => q.from.size + q.to.size - p.from.size - p.to.size);
   const pics = [];

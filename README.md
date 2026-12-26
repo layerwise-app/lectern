@@ -31,6 +31,8 @@ The 3 sample decks are plain text files in `src/samples/`:
 1. Open a file and change any words, such as the `# Heading` of a slide or the `title:` at the top.
 2. Save it. The landing page, the filmstrip, the shelf, search, the talk, and every export read this 1 file.
 
+If you add or remove slides, change the slide counts in `tests/data/outline.test.ts` too.
+
 A browser where you already edited that sample keeps its own copy. Use a private window, or delete the deck from the shelf's trash, to see the new text.
 
 To add or remove a sample, change the list in `src/lib/samples.ts`. To use another picture, put `name.webp` (about 2,000 px wide) and `name-800.webp` in `public/photos/`, add its size and its 16 × 16 grid of tones to `src/samples/pictures.json` (`luminanceGrid` in `src/lib/treat.ts` makes the grid), and write `![what it shows](pic:name){focus 50% 40%}` in the deck.
@@ -92,6 +94,8 @@ All fonts are under the SIL Open Font License 1.1 and are served from this proje
 | League Gothic, Zilla Slab | Broadside |
 | Bodoni Moda, Jost | Atelier |
 | Bricolage Grotesque | Cutout |
+
+PDF and HTML exports carry their fonts with them. A PowerPoint file cannot, so install the theme's fonts on the computer that opens it, or PowerPoint picks its own.
 
 ## Photos
 

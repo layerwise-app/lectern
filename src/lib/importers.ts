@@ -263,7 +263,7 @@ export function readPlain(text: string): Note[] {
     const alone = !para && blankAt(i - 1);
     const shout = l.length > 3 && l === l.toUpperCase() && /[A-Z]/.test(l) && words <= 10;
     const colon = l.endsWith(':') && words <= 10;
-    if (alone && words <= 10 && l.length <= 80 && (shout || colon || (!/[.!?,;:]$/.test(l) && (blankAt(i + 1) ? !blankAt(i + 2) : (lines[i + 1]!.trim().split(/\s+/).length > 10 || /^\s*[-*•\d]|\t|\|/.test(lines[i + 1]!)))))) {
+    if (alone && words <= 10 && l.length <= 80 && (shout || colon || (!/[.!?,;:]$/.test(l) && (blankAt(i + 1) ? !blankAt(i + 2) : (lines[i + 1]!.trim().split(/\s+/).length > 10 || /^\s*[-*•\d]|\t|\|/.test(lines[i + 1]!) || ((!wrapped || l.length < 45) && /[.!?]["”’)]*\s*$/.test(lines[i + 1]!))))))) {
       notes.push({ kind: 'h', level: notes.length ? 2 : 1, text: shout ? l.charAt(0) + l.slice(1).toLowerCase() : l.replace(/:$/, '') });
       continue;
     }

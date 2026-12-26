@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { limits } from '~/lib/limits';
+import { parseDeck } from '~/engine/parse';
 import trains from '~/samples/slower-trains.md?raw';
 import { pushDeck } from '~/server/decks';
 import { sha256 } from '~/server/deps';
@@ -45,9 +46,11 @@ describe('notes', () => {
     const { token } = await link({ deckId: 'trains' });
     const r = await openShare(t.deps, token);
     const text = r.status === 'ok' ? r.deck.text : '';
-    expect(text).toContain('# The case for slower trains');
+    const notes = parseDeck(trains).slides.flatMap((s) => s.notes.split('\n')).filter((l) => l.trim().length > 20);
+    expect(notes.length).toBeGreaterThan(0);
+    expect(parseDeck(text).slides).toHaveLength(parseDeck(trains).slides.length);
     expect(text).not.toMatch(/^notes/im);
-    expect(text).not.toContain('Odile worked nights');
+    for (const line of notes) expect(text).not.toContain(line.trim());
   });
 });
 

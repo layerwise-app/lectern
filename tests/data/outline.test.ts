@@ -9,6 +9,13 @@ import knots from '~/samples/knots.md?raw';
 import trains from '~/samples/slower-trains.md?raw';
 import { contents } from '../engine/contents';
 
+describe('Notes', () => {
+  it('starts a slide at every short heading, even with 1 short sentence under it', () => {
+    const text = outlineFrom({ text: 'Moving the seed bank\n\nThe new room\nIt is dry.\n\nWhat it costs\nShelves are $2,400. Crates are $310.\n\nWhat we need\nCome on a Saturday.' });
+    expect(parseDeck(text).slides.map((s) => text.slice(...s.titleRange!))).toEqual(['Moving the seed bank', 'The new room', 'What it costs', 'What we need'].map((t) => expect.stringContaining(t)));
+  });
+});
+
 describe('Markdown', () => {
   const all = [trains, library, knots, ...Object.values(contents), '', '\n\n', '# No newline', 'Notes\nonly notes'];
   it('returns the same deck after export and import', async () => {
