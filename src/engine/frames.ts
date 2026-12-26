@@ -16,7 +16,9 @@ import {
   rect,
   type Set
 } from './context';
+import { cover, isCover } from './cover';
 import { bodyKind, fitBody, picture, type Variant } from './forms';
+import { curve, expose, exposure, MONO_CONTRAST, toLinear, toSrgb } from './tone';
 import { plain, setText, span, wordCount } from './text';
 import type { Block, FrameId, Inline, Item, Picture, Slide } from './types';
 
@@ -325,16 +327,19 @@ function toneBehind(c: Ctx, p: Picture, frame: Box, box: Box): { lo: number; hi:
       hi = Math.max(hi, l);
     }
   // Cells are averages; detail inside a cell can go further.
-  return { lo: Math.max(0, lo - 0.12), hi: Math.min(1, hi + 0.16) };
+  const tone = { lo: Math.max(0, lo - 0.12), hi: Math.min(1, hi + 0.16) };
+  if (c.th.picture.kind !== 'mono') return tone;
+  // The words sit on the picture as the theme prints it.
+  const e = exposure(info.lum);
+  const print = (l: number) => toLinear(curve(expose(toSrgb(l), e), MONO_CONTRAST));
+  return { lo: print(tone.lo), hi: print(tone.hi) };
 }
 
 /** How much even shade a photo needs before text on it reaches 4.5 to 1. */
 export function shadeFor(tone: { lo: number; hi: number }): { ink: string; color: string; alpha: number } {
   const need = (dark: boolean) => {
     for (let a = 0; a <= 0.86; a += 0.03) {
-      const srgb = (l: number) => (l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055);
-      const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-      const l = dark ? lin(srgb(tone.hi) * (1 - a)) : lin(srgb(tone.lo) * (1 - a) + a);
+      const l = dark ? toLinear(toSrgb(tone.hi) * (1 - a)) : toLinear(toSrgb(tone.lo) * (1 - a) + a);
       if (dark ? 1.05 / (l + 0.05) >= 4.6 : (l + 0.05) / 0.053 >= 4.6) return a;
     }
     return 0.86;
@@ -520,6 +525,8 @@ export function settingsFor(c: Ctx, s: Slide, variantsOf: (c: Ctx, b: Block[]) =
     add('plate', 'none', words <= 24 ? 1 : 0.3, () => plate(c, s, p, rest, v));
   }
 
+  // A title with a line or 2 opens the deck on a page made for it.
+  if (isCover(s)) add('cover', 'poster', s.index === 0 ? 7 : 0.9, () => cover(c, s));
   const statement = (kind === 'none' && s.title) || (kind === 'text' && s.blocks.length <= (s.title ? 1 : 2) && s.blocks.reduce((a, b) => a + ('inl' in b ? wordCount(b.inl) : 0), 0) <= (s.title ? 16 : 14));
   if (statement) {
     const b = (kind === 'none' || !s.title ? 2.4 : 1.3) + (s.index === 0 ? 1.2 : 0);

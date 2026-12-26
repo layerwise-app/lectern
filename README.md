@@ -45,7 +45,7 @@ An outline is Markdown with a few additions:
 | --- | --- |
 | `---` on its own line | A new slide |
 | `Notes` on its own line | Everything after it, up to the next slide, is only for the speaker |
-| `42% of riders` | A large number with its label |
+| `42% of riders` | A large number with its label. Write `420 lb: Tomatoes` for a number with a unit |
 | `- 1911: Doors open` | A timeline, when every point starts with a date |
 | `1. Step` | Steps |
 | A table with numbers | A chart. `[chart: bar]`, `line`, `share`, or `dots` above it picks one, `[table]` keeps the table |
@@ -95,7 +95,7 @@ All fonts are under the SIL Open Font License 1.1 and are served from this proje
 | Bodoni Moda, Jost | Atelier |
 | Bricolage Grotesque | Cutout |
 
-PDF and HTML exports carry their fonts with them. A PowerPoint file cannot, so install the theme's fonts on the computer that opens it, or PowerPoint picks its own.
+PDF and HTML exports carry their fonts with them. A PowerPoint file cannot, so it names a font of the same kind that Mac and Windows computers have, with the type fitted to that font's widths: Arial for sans, Impact for League Gothic, Georgia for EB Garamond and Zilla Slab, Times New Roman for Bodoni Moda, and Courier New for mono. `src/lib/export/standins.ts` holds the list, and `scripts/measure-standins.py` measures the fonts.
 
 ## Photos
 

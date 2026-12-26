@@ -14,6 +14,22 @@ describe('Notes', () => {
     const text = outlineFrom({ text: 'Moving the seed bank\n\nThe new room\nIt is dry.\n\nWhat it costs\nShelves are $2,400. Crates are $310.\n\nWhat we need\nCome on a Saturday.' });
     expect(parseDeck(text).slides.map((s) => text.slice(...s.titleRange!))).toEqual(['Moving the seed bank', 'The new room', 'What it costs', 'What we need'].map((t) => expect.stringContaining(t)));
   });
+
+  it('finds the heading over short lines, and turns amounts into numbers with labels', () => {
+    const notes = ['What did not', 'Water. The hose reaches 60 feet and the last bed is at 95. Two people carried buckets all July.', '', 'Harvest', 'Tomatoes 420 lb', 'Squash 310 lb', 'Beans 95 lb'];
+    // The same notes with and without the blank line.
+    for (const text of [notes.join('\n'), notes.filter(Boolean).join('\n')]) {
+      const { slides } = parseDeck(outlineFrom({ text }));
+      expect(slides.map((s) => s.title?.map((i) => i.text).join(''))).toEqual(['What did not', 'Harvest']);
+      expect(slides[1]!.blocks).toHaveLength(1);
+      const b = slides[1]!.blocks[0]!;
+      expect(b.t === 'figures' && b.items.map((i) => [i.value, i.label].map((x) => x.map((r) => r.text).join('')))).toEqual([['420 lb', 'Tomatoes'], ['310 lb', 'Squash'], ['95 lb', 'Beans']]);
+    }
+    const names = parseDeck(outlineFrom({ text: 'We dug all day.\n\nWho helped\nMarta\nThe Lee family\nSam' })).slides;
+    expect(names.map((s) => s.title?.[0]?.text)).toEqual([undefined, 'Who helped']);
+    // Dates and lists of rooms are not amounts.
+    expect(outlineFrom({ text: 'Dates\nMay 14\nJune 9' })).not.toContain('14: May');
+  });
 });
 
 describe('Markdown', () => {

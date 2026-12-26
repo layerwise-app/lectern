@@ -1,5 +1,6 @@
 /** What the settings are called in the margin and under the slide. */
 const FRAMES: Record<string, string> = {
+  cover: 'title page',
   top: 'head',
   rail: 'rail',
   foot: 'foot',

@@ -246,6 +246,7 @@ export type FontSet = {
 };
 
 export type FrameId =
+  | 'cover'
   | 'top'
   | 'rail'
   | 'foot'

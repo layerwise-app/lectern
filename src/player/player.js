@@ -14,10 +14,30 @@ const col = (c) => (c && COLOR.test(c) ? c : 'none');
 /** @param {number} v */
 const px = (v) => `${Math.round(v * 100) / 100}px`;
 
+/** @param {string} hex */
+const isPale = (hex) => {
+  const n = parseInt(col(hex).slice(1, 7), 16);
+  return ((n >> 16) & 255) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 > 140;
+};
+
+/**
+ * A picture whose treatment is still being made: its tones, in the theme's 2 colors.
+ * @param {any} it
+ * @param {string} url
+ * @param {boolean} contain
+ */
+function plainHtml(it, url, contain) {
+  const flip = contain && isPale(it.treat.dark);
+  const blend = flip ? 'filter:grayscale(1) invert(1);mix-blend-mode:screen' : 'filter:grayscale(1);mix-blend-mode:multiply';
+  const img = `<img alt="${esc(it.alt)}" src="${esc(url)}" draggable="false" style="object-fit:${contain ? 'contain' : 'cover'};object-position:${it.fx * 100}% ${it.fy * 100}%;${blend}">`;
+  // The dark ink replaces black; for drawings the page itself is the paper.
+  return contain || it.treat.kind === 'mono' ? img : `${img}<b style="background:${col(it.treat.dark)};mix-blend-mode:lighten"></b>`;
+}
+
 /**
  * One slide as markup. Every value from a deck is escaped or checked here.
  * @param {import('../engine/types').Scene} scene
- * @param {{ pic: (item: any) => string | undefined, links?: boolean, label?: string }} o
+ * @param {{ pic: (item: any) => string | undefined, plain?: (item: any) => { url: string, key: string, toned: boolean } | undefined, links?: boolean, label?: string }} o
  */
 export function sceneHtml(scene, o) {
   let out = `<div class="lx-scene" role="group" aria-roledescription="slide" aria-label="${esc(o.label ?? 'Slide')}" style="width:${scene.w}px;height:${scene.h}px;background:${col(scene.bg)}">`;
@@ -29,10 +49,15 @@ export function sceneHtml(scene, o) {
     } else if (it.t === 'image') {
       const url = o.pic(it);
       const clip = it.clip ? `clip-path:polygon(${it.clip.map((p) => `${(p[0] * 100).toFixed(2)}% ${(p[1] * 100).toFixed(2)}%`).join(',')});` : '';
-      out += `<div class="lx-b lx-i" data-n="${n}" data-ref="${esc(it.ref)}" style="left:${px(it.x)};top:${px(it.y)};width:${px(it.w)};height:${px(it.h)};${clip}${url || it.fit === 'contain' ? '' : `background:${col(it.treat.dark)}33;`}">`;
-      out += url
-        ? `<img alt="${esc(it.alt)}" src="${esc(url)}" draggable="false" style="object-fit:${it.fit === 'contain' ? 'contain' : 'cover'};object-position:${it.fx * 100}% ${it.fy * 100}%">`
-        : `<span class="lx-sr">${esc(it.alt)}</span>`;
+      const wait = url ? undefined : o.plain?.(it);
+      const contain = it.fit === 'contain';
+      out += `<div class="lx-b lx-i" data-n="${n}" data-ref="${esc(it.ref)}"${wait ? ` data-wait="${esc(wait.key)}"` : ''} style="left:${px(it.x)};top:${px(it.y)};width:${px(it.w)};height:${px(it.h)};${clip}${url || contain || wait?.toned ? '' : wait ? `isolation:isolate;background:${it.treat.kind === 'mono' ? '#fff' : col(it.treat.light)};` : `background:${col(it.treat.dark)}33;`}">`;
+      const ready = url ?? (wait?.toned ? wait.url : undefined);
+      out += ready
+        ? `<img alt="${esc(it.alt)}" src="${esc(ready)}" draggable="false" style="object-fit:${it.fit === 'contain' ? 'contain' : 'cover'};object-position:${it.fx * 100}% ${it.fy * 100}%">`
+        : wait
+          ? plainHtml(it, wait.url, contain)
+          : `<span class="lx-sr">${esc(it.alt)}</span>`;
       if (it.shade && it.shade.alpha > 0) out += `<i style="background:${col(it.shade.color)};opacity:${Number(it.shade.alpha)}"></i>`;
       out += '</div>';
     } else {
@@ -72,7 +97,7 @@ export const sceneCss = `
 .lx-l a,.lx-l u{color:inherit;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.16em}
 .lx-i{overflow:hidden}
 .lx-i img{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block}
-.lx-i i{position:absolute;inset:0}
+.lx-i i,.lx-i b{position:absolute;inset:0}
 .lx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .lx-fly{position:absolute;left:0;top:0;white-space:pre;transform-origin:0 0;will-change:transform,opacity;pointer-events:none;font-kerning:normal}
 `;

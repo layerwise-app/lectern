@@ -6,7 +6,7 @@ import { cleanSvg } from './importers';
 import { limits, megabytes } from './limits';
 import { samplePictures } from './samples';
 import { createStore } from './store';
-import { luminanceGrid, treatmentKey } from './treat';
+import { luminanceGrid, SMALL, treatmentKey } from './treat';
 
 /** Sizes and tones of every known picture; `version` changes when one arrives. */
 export const pictureStore = createStore<{ infos: Pictures; version: number }>({ infos: samplePictures, version: 0 });
@@ -85,29 +85,97 @@ export function pictureBlob(ref: string): Promise<Blob | null> {
   return p;
 }
 
-let worker: Worker | null = null;
+type Job = { id: number; key: string; blob: Blob; treat: Treatment; drawing: boolean; max: number; grid: string };
+type Hand = { worker: Worker; busy: number };
+
 let jobs = 0;
+let pumping = 0;
+const hands: Hand[] = [];
+const queue: Job[] = [];
 const waiting = new Map<number, { ok: (b: Blob) => void; fail: (e: Error) => void }>();
 
-function treat(blob: Blob, t: Treatment, drawing: boolean, max: number): Promise<Blob> {
-  worker ??= (() => {
-    const w = new Worker(new URL('../workers/picture.worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent<{ id: number; blob?: Blob; error?: string }>) => {
-      const j = waiting.get(e.data.id);
-      waiting.delete(e.data.id);
-      if (e.data.blob) j?.ok(e.data.blob);
-      else j?.fail(new Error(e.data.error));
-    };
-    return w;
-  })();
+/** Pictures that someone is looking at right now, still in their plain form. */
+function awaited(): Set<string> {
+  const keys = new Set<string>();
+  for (const el of document.querySelectorAll<HTMLElement>('[data-wait]')) {
+    const r = el.getBoundingClientRect();
+    if (r.width && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth) keys.add(el.dataset.wait!);
+  }
+  return keys;
+}
+
+function hire(): Hand {
+  const hand: Hand = { worker: new Worker(new URL('../workers/picture.worker.ts', import.meta.url), { type: 'module' }), busy: 0 };
+  const settle = (blob?: Blob, error?: string) => {
+    const j = waiting.get(hand.busy);
+    waiting.delete(hand.busy);
+    hand.busy = 0;
+    if (blob) j?.ok(blob);
+    else j?.fail(new Error(error ?? 'The picture could not be drawn.'));
+    pump();
+  };
+  hand.worker.onmessage = (e: MessageEvent<{ blob?: Blob; error?: string }>) => settle(e.data.blob, e.data.error);
+  hand.worker.onerror = () => settle();
+  hands.push(hand);
+  return hand;
+}
+
+/** Hands out work: what is on screen first, then the rest in order. */
+function pump(): void {
+  if (!queue.length) return;
+  const most = Math.min(3, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
+  let seen: Set<string> | null = null;
+  while (queue.length) {
+    const hand = hands.find((h) => !h.busy) ?? (hands.length < most ? hire() : null);
+    if (!hand) return;
+    seen ??= awaited();
+    const [job] = queue.splice(Math.max(0, queue.findIndex((j) => seen!.has(j.key))), 1);
+    hand.busy = job!.id;
+    hand.worker.postMessage(job);
+  }
+}
+
+function treat(key: string, blob: Blob, t: Treatment, drawing: boolean, max: number, grid: string): Promise<Blob> {
   const id = ++jobs;
   return new Promise((ok, fail) => {
     waiting.set(id, { ok, fail });
-    worker!.postMessage({ id, blob, treat: t, drawing, max });
+    queue.push({ id, key, blob, treat: t, drawing, max, grid });
+    // By then the slides that asked are on the page, so their order is known.
+    pumping ||= window.setTimeout(() => {
+      pumping = 0;
+      pump();
+    }, 24);
   });
 }
 
 const urls = new Map<string, string | null>();
+
+const isPlain = (item: { ref: string; treat: Treatment }) => item.treat.kind === 'color' && !pictureStore.get().infos[item.ref]?.drawing;
+const keyOf = (item: { ref: string; treat: Treatment }, small: boolean) => {
+  const drawing = !!pictureStore.get().infos[item.ref]?.drawing;
+  return `${item.ref}|${isPlain(item) ? '' : treatmentKey(item.treat, drawing) + (small && !drawing ? '|small' : '')}`;
+};
+
+/**
+ * What to show while a picture is being made: its small version if there is
+ * one, or the picture as it was added, to be toned in the theme's colors.
+ */
+export function plainPicture(item: { ref: string; treat: Treatment }, small = false): { url: string; key: string; toned: boolean } | undefined {
+  const info = pictureStore.get().infos[item.ref];
+  if (isPlain(item)) return undefined;
+  const key = keyOf(item, small);
+  const done = urls.get(keyOf(item, true));
+  if (done) return { url: done, key, toned: true };
+  if (isSample(item.ref)) return { url: info?.drawing ? `/drawings/${item.ref}.svg` : `/photos/${item.ref}-800.webp`, key, toned: false };
+  const url = pictureUrl({ ref: item.ref, treat: { ...item.treat, kind: 'color' } });
+  return url && !info?.drawing ? { url, key, toned: false } : undefined;
+}
+
+/** The sample's own small file, so a thumbnail does not unpack the large one. */
+const smallBlob = async (ref: string) => {
+  const r = isSample(ref) ? await fetch(`/photos/${ref}-800.webp`).catch(() => null) : null;
+  return r?.ok ? r.blob() : pictureBlob(ref);
+};
 
 /**
  * Address of a picture in a theme's treatment. Undefined while it is being
@@ -115,21 +183,27 @@ const urls = new Map<string, string | null>();
  */
 export function pictureUrl(item: { ref: string; treat: Treatment }, small = false): string | undefined {
   const info = pictureStore.get().infos[item.ref];
-  const plain = item.treat.kind === 'color' && !info?.drawing;
+  const plain = isPlain(item);
   if (isSample(item.ref) && plain) return `/photos/${item.ref}${small ? '-800' : ''}.webp`;
-  const key = `${item.ref}|${plain ? '' : treatmentKey(item.treat, !!info?.drawing)}`;
+  const key = keyOf(item, small);
   const hit = urls.get(key);
   if (hit !== undefined) return hit ?? undefined;
   if (typeof window === 'undefined' || (!info && !isHash(item.ref))) return undefined;
   urls.set(key, null);
+  const tiny = key.endsWith('|small');
   void (async () => {
-    const blob = await pictureBlob(item.ref);
+    const blob = await (tiny ? smallBlob(item.ref) : pictureBlob(item.ref));
     if (!blob) {
       setTimeout(() => urls.delete(key), 15000);
       return;
     }
-    const done = plain ? blob : await treat(blob, item.treat, !!info?.drawing, 1600);
-    urls.set(key, URL.createObjectURL(done));
+    const done = plain ? blob : await treat(key, blob, item.treat, !!info?.drawing, tiny ? SMALL : 1600, info?.lum ?? '');
+    const url = URL.createObjectURL(done);
+    // Unpacked before it is swapped in, so the slide never blinks.
+    const img = new Image();
+    img.src = url;
+    await img.decode().catch(() => undefined);
+    urls.set(key, url);
     bump();
   })().catch(() => urls.delete(key));
   return undefined;

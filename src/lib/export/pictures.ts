@@ -15,7 +15,7 @@ export function studio(sources: Sources, infos: Pictures) {
     if (!p) {
       const src = sources[i.ref];
       const drawing = !!infos[i.ref]?.drawing;
-      p = !src ? Promise.resolve(null) : i.treat.kind === 'color' && !drawing ? Promise.resolve(src) : treatBlob(src, i.treat, drawing, 2000);
+      p = !src ? Promise.resolve(null) : i.treat.kind === 'color' && !drawing ? Promise.resolve(src) : treatBlob(src, i.treat, drawing, 2000, infos[i.ref]?.lum ?? '');
       blobs.set(key, p);
     }
     return p;

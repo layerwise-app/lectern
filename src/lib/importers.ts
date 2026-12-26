@@ -52,6 +52,24 @@ export type Note = { kind: 'h'; level: number; text: string } | { kind: 'p' | 'q
 const tidy = (s: string) => s.replace(/[\u200b\ufeff\u00ad]/g, '').replace(/[ \t\r\n\u00a0]+/g, ' ').trim();
 
 /** Text that would be read as markup in an outline keeps its plain meaning. */
+/** "Tomatoes 420 lb": what was counted, then how much. */
+const AMOUNT = /^(\p{L}[^\d.!?;]{0,38}?)\s*(?:[:–—-]\s*|\s)([~<>+-]?[$€£¥]?\d[\d,.]*(?:\s?(?:%|°|\p{Ll}{1,8}))?)$/u;
+const DATED = /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?$/i;
+const amount = (l: string | undefined) => {
+  const m = AMOUNT.exec(l?.trim() ?? '');
+  return m && !DATED.test(m[1]!) ? { label: m[1]!, value: m[2]! } : null;
+};
+/** How many lines from here on each name a different thing and its amount. */
+const amounts = (lines: (string | undefined)[], from: number): { label: string; value: string }[] => {
+  const out: { label: string; value: string }[] = [];
+  for (let i = from; i < lines.length; i++) {
+    const a = amount(lines[i]);
+    if (!a || out.some((o) => o.label === a.label)) break;
+    out.push(a);
+  }
+  return out.length > 1 ? out : [];
+};
+
 const guard = (s: string) => s.replace(/^(#{1,6}\s|>|-{3,}\s*$|notes:?\s*$|\[(?:layout|time|chart|table)\b)/i, '\\$1');
 
 export function readHtml(html: string): Note[] {
@@ -258,13 +276,31 @@ export function readPlain(text: string): Note[] {
       i++;
       continue;
     }
+    // Amounts keep a line each.
+    if (amount(l) && (amount(lines[i - 1]) || amount(lines[i + 1]))) {
+      flush();
+      notes.push({ kind: 'p', text: tidy(l) });
+      continue;
+    }
     // A short line alone, without a full stop, that introduces more text.
     const words = l.split(/\s+/).length;
+    let run = 0;
+    while (run < 3 && !blankAt(i + 1 + run) && lines[i + 1 + run]!.trim().split(/\s+/).length <= 8) run++;
+    // Over a list of amounts, it does so even without a blank line before it.
+    if (!para && words <= 6 && !/[\d.!?,;:]$/.test(l) && !/^\d/.test(l) && amounts(lines, i + 1).length) {
+      notes.push({ kind: 'h', level: notes.length ? 2 : 1, text: tidy(l) });
+      continue;
+    }
     const alone = !para && blankAt(i - 1);
     const shout = l.length > 3 && l === l.toUpperCase() && /[A-Z]/.test(l) && words <= 10;
     const colon = l.endsWith(':') && words <= 10;
-    if (alone && words <= 10 && l.length <= 80 && (shout || colon || (!/[.!?,;:]$/.test(l) && (blankAt(i + 1) ? !blankAt(i + 2) : (lines[i + 1]!.trim().split(/\s+/).length > 10 || /^\s*[-*•\d]|\t|\|/.test(lines[i + 1]!) || ((!wrapped || l.length < 45) && /[.!?]["”’)]*\s*$/.test(lines[i + 1]!))))))) {
+    if (alone && words <= 10 && l.length <= 80 && (shout || colon || (!/[.!?,;:]$/.test(l) && (blankAt(i + 1) ? !blankAt(i + 2) : (lines[i + 1]!.trim().split(/\s+/).length > 10 || /^\s*[-*•\d]|\t|\|/.test(lines[i + 1]!) || (run > 1 && !/^[$€£]?\d/.test(l)) || ((!wrapped || l.length < 45) && /[.!?]["”’)]*\s*$/.test(lines[i + 1]!))))))) {
       notes.push({ kind: 'h', level: notes.length ? 2 : 1, text: shout ? l.charAt(0) + l.slice(1).toLowerCase() : l.replace(/:$/, '') });
+      continue;
+    }
+    // Between 2 finished sentences, a short line without a full stop is one too.
+    if (!wrapped && words <= 6 && /^\p{Lu}/u.test(l) && !/[.!?,;:]$/.test(l) && !/\d/.test(l) && /[.!?]["”’)]*\s*$/.test(lines[i - 1] ?? '') && /[.!?]["”’)]*\s*$/.test(lines[i + 1] ?? '')) {
+      notes.push({ kind: 'h', level: 2, text: tidy(l) });
       continue;
     }
     if (wrapped) para += (para ? ' ' : '') + l;
@@ -288,6 +324,7 @@ const firstSentence = (s: string) => /^.+?[.!?](?=\s|$)["”’)]*/.exec(s)?.[0]
  *     sentence, and the whole paragraph goes to the notes.
  *  3. Every further paragraph of more than 25 words gets a slide of its own.
  *  4. Lists stay together, up to 7 items on a slide.
+ *     Lines such as "Tomatoes 420 lb" become numbers with labels.
  *  5. Tables, quotes, and code each get a slide of their own after text.
  */
 export function notesToOutline(notes: Note[]): string {
@@ -318,6 +355,14 @@ export function notesToOutline(notes: Note[]): string {
       const s = start(n.text);
       if (n.level > deep && under) s.body.push();
       under = n.text;
+    } else if (n.kind === 'p' && amounts(notes.slice(i).map((x) => (x.kind === 'p' ? x.text : undefined)), 0).length) {
+      const items = amounts(notes.slice(i).map((x) => (x.kind === 'p' ? x.text : undefined)), 0);
+      let s = sheet();
+      if (s.words > 40) s = start(s.title);
+      // Up to 6 stand as large numbers with labels; more read better as a list.
+      s.body.push(items.map((a) => (items.length <= 6 ? `${a.value}: ${a.label}` : `- ${a.label}: ${a.value}`)).join('\n'));
+      s.words += 20;
+      i += items.length - 1;
     } else if (n.kind === 'p') {
       const w = count(n.text);
       let s = sheet();

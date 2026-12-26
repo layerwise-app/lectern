@@ -20,8 +20,8 @@ export function offline() {
     generateBundle(_, bundle) {
       const app = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f)).map((f) => `/${f}`);
       const pub = join(root, 'public');
-      const shipped = files(pub).map((f) => `/${relative(pub, f).replaceAll('\\', '/')}`).filter((f) => /^\/(fonts|photos|drawings)\/|^\/logo\.svg$/.test(f));
-      const first = [...app, ...shipped.filter((f) => f.endsWith('.woff2') || f === '/logo.svg')];
+      const shipped = files(pub).map((f) => `/${relative(pub, f).replaceAll('\\', '/')}`).filter((f) => /^\/(fonts|photos|drawings)\/|^\/(logo\.svg|powered-by(-dark)?\.png)$/.test(f));
+      const first = [...app, ...shipped.filter((f) => f.endsWith('.woff2') || f === '/logo.svg' || f.startsWith('/powered-by'))];
       const later = shipped.filter((f) => !first.includes(f));
       const hash = createHash('sha256').update(app.join());
       for (const f of shipped) hash.update(f + statSync(join(pub, f)).size);

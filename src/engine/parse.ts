@@ -31,7 +31,7 @@ const FENCE = /^(```+|~~~+)\s*([\w+#.-]*)\s*(?:\{([\d,\s-]*)\})?\s*$/;
 const DIRECTIVE = /^\[(layout|time|chart|table)(?::[ \t]*([^\]]*))?\][ \t]*$/i;
 const PICTURE = /!\[([^\]\n]*)\]\(\s*(?:pic:)?([A-Za-z0-9._/-]+)(?:\s+"([^"\n]*)")?\s*\)(?:\{\s*focus\s+(\d{1,3})%?\s+(\d{1,3})%?\s*\})?/;
 const FIGURE =
-  /^((?:about |over |under |nearly )?[~<>+−-]?[$€£¥]?\d[\d,.]*(?:[:/]\d[\d,.]*)?(?:\s?(?:%|×|°)|(?:x|K|M|B|k|m)(?=[\s:]|$))?\+?)(?:\s*[:—–]\s*|\s+-\s+|\s+)(\S.*)$/i;
+  /^((?:about |over |under |nearly )?[~<>+−-]?[$€£¥]?\d[\d,.]*(?:[:/]\d[\d,.]*)?(?:\s?(?:%|×|°)|(?:x|K|M|B|k|m)(?=[\s:]|$)|\s?[a-z°²]{1,8}(?=:\s))?\+?)(?:\s*[:—–]\s*|\s+-\s+|\s+)(\S.*)$/i;
 const MONTH =
   '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
 const DATE = new RegExp(
