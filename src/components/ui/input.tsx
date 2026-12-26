@@ -1,19 +1,26 @@
-import * as React from "react"
+import { type ComponentProps, type ReactNode, useId } from 'react';
+import { cn } from '~/lib/utils';
 
-import { cn } from "~/lib/utils"
-
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
-  return (
-    <input
-      type={type}
-      data-slot="input"
-      className={cn(
-        "h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-        className
-      )}
-      {...props}
-    />
-  )
+export function Input({ className, ...props }: ComponentProps<'input'>) {
+  return <input className={cn('h-10 w-full min-w-0 border border-input bg-card px-3 text-base text-foreground placeholder:text-muted-foreground aria-invalid:border-destructive disabled:opacity-50 max-sm:text-[16px]', className)} {...props} />;
 }
 
-export { Input }
+/** A labeled input with its hint or its error under it. */
+export function Field({ label, hint, error, children, ...props }: ComponentProps<'input'> & { label: string; hint?: ReactNode; error?: ReactNode }) {
+  const id = useId();
+  const about = error || hint ? `${id}-about` : undefined;
+  return (
+    <div className='flex flex-col gap-1.5'>
+      <label htmlFor={id} className='text-sm font-semibold'>
+        {label}
+      </label>
+      <Input id={id} aria-describedby={about} aria-invalid={error ? true : undefined} {...props} />
+      {about && (
+        <p id={about} className={cn('text-sm', error ? 'text-destructive' : 'text-muted-foreground')}>
+          {error || hint}
+        </p>
+      )}
+      {children}
+    </div>
+  );
+}

@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { listDecks, pullDecks, type PushInput, pushDeck, removeDeck } from '~/server/decks';
 import { pictureMeta, usage } from '~/server/pictures';
 import { claimRemote, endRemote, readRemote, type Script, startRemote, syncTalk, type TalkState, type Wish } from '~/server/remotes';
-import { open, signedIn } from '~/server/request';
+import { open, signedIn } from './api.middleware';
 import { getShare, openShare, setShare, type ShareChange } from '~/server/shares';
 
 /*

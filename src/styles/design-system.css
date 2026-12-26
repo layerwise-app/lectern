@@ -1,84 +1,61 @@
 /*
- * Design system: colors, fonts, spacing, radius, and shadows for this project.
- * Managed by Layerwise when the project uses a team design system; updates
- * replace this file. Put project-specific overrides in app.css.
+ * Lectern's design system: a typesetter's workbench. Paper, ink, thin rules,
+ * and 1 vermilion for what is live. The slides bring the color.
  */
 
-@import '@fontsource-variable/outfit';
+@import './fonts.css';
+
+@font-face { font-family: 'Lectern Sans'; font-weight: 400; src: url('/fonts/instrument-400.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lectern Sans'; font-weight: 400; font-style: italic; src: url('/fonts/instrument-400i.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lectern Sans'; font-weight: 600; src: url('/fonts/instrument-600.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lectern Mono'; font-weight: 400; src: url('/fonts/dmmono-400.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lectern Mono'; font-weight: 500; src: url('/fonts/dmmono-500.woff2') format('woff2'); font-display: swap; }
 
 :root {
-  --font-body: 'Outfit Variable', sans-serif;
-  --font-display: 'Outfit Variable', sans-serif;
-  --font-code: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-size: 1rem;
+  --font-body: 'Lectern Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Lectern Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-code: 'Lectern Mono', ui-monospace, Menlo, monospace;
+  --font-size: 0.9375rem;
   --font-weight-body: 400;
   --font-weight-heading: 600;
   --letter-spacing: 0em;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(50% 0.134 242.749);
-  --primary-foreground: #fff;
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --spacing: 0.25rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(50% 0.134 242.749);
-  --sidebar-primary-foreground: #fff;
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(74.6% 0.16 232.661);
-  --primary-foreground: oklch(29.3% 0.066 243.157);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(74.6% 0.16 232.661);
-  --sidebar-primary-foreground: oklch(29.3% 0.066 243.157);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Paper and ink */
+  --background: #fafaf7;
+  --foreground: #161615;
+  --card: #ffffff;
+  --card-foreground: #161615;
+  --popover: #ffffff;
+  --popover-foreground: #161615;
+  --primary: #161615;
+  --primary-foreground: #fafaf7;
+  --secondary: #efefea;
+  --secondary-foreground: #161615;
+  --muted: #efefea;
+  --muted-foreground: #5f5f5a;
+  --destructive: #a81e0a;
+  --border: #d6d6cf;
+  --input: #8d8d86;
+
+  /* The 1 live color */
+  --accent: #c9340c;
+  --accent-foreground: #ffffff;
+  --ring: #c9340c;
+
+  /* The bench the slides lie on, and the dark lectern */
+  --bench: #efefea;
+  --stage: #0c0c0b;
+  --lectern: #161615;
+  --lectern-soft: #a3a39c;
+  --lectern-rule: #3a3a37;
+  --live: #ff6b42;
+
+  --chart-1: #161615;
+  --chart-2: #c9340c;
+  --chart-3: #5f5f5a;
+  --chart-4: #8d8d86;
+  --chart-5: #d6d6cf;
+
+  --radius: 0rem;
+  --spacing: 0.25rem;
 }

@@ -1,25 +1,19 @@
-import { Link } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
+import { PageBar } from './PageBar';
+import { Button } from './ui/button';
 
-export function NotFound({ children }: { children?: any }) {
+export function NotFound({ children }: { children?: ReactNode }) {
   return (
-    <div className="space-y-2 p-2">
-      <div className="text-gray-600 dark:text-gray-400">
-        {children || <p>The page you are looking for does not exist.</p>}
-      </div>
-      <p className="flex items-center gap-2 flex-wrap">
-        <button
-          onClick={() => window.history.back()}
-          className="bg-emerald-500 text-white px-2 py-1 rounded-sm uppercase font-black text-sm"
-        >
-          Go back
-        </button>
-        <Link
-          to="/"
-          className="bg-cyan-600 text-white px-2 py-1 rounded-sm uppercase font-black text-sm"
-        >
-          Start Over
-        </Link>
-      </p>
+    <div className='flex min-h-dvh flex-col'>
+      <PageBar />
+      <main className='flex flex-1 flex-col items-start justify-center px-6 sm:px-16'>
+        <h1 className='text-4xl leading-none sm:text-6xl'>This page is blank.</h1>
+        <div className='mt-4 max-w-[48ch] text-muted-foreground'>{children ?? 'Nothing is kept at this address. It may have moved, or the link lost a letter on the way.'}</div>
+        <Button asChild look='ink' className='mt-7'>
+          <Link to='/'>Go to the bench</Link>
+        </Button>
+      </main>
     </div>
-  )
+  );
 }

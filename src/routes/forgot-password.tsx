@@ -1,210 +1,91 @@
-import { useState } from 'react';
-import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMutation } from '@tanstack/react-query';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { AccountPage, Problem } from '~/components/AccountPage';
+import { CodeField } from '~/components/ConfirmEmail';
+import { Button } from '~/components/ui/button';
+import { Field } from '~/components/ui/input';
 import { track } from '~/lib/analytics';
 import { authClient } from '~/lib/auth-client';
-import { Button } from '~/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '~/components/ui/card';
-import { Input } from '~/components/ui/input';
-import { Label } from '~/components/ui/label';
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot
-} from '~/components/ui/input-otp';
 import { seo } from '~/utils/seo';
 
 export const Route = createFileRoute('/forgot-password')({
-  head: () => seo({ title: 'Reset your password', noindex: true }),
+  head: () => seo({ title: 'Reset your Lectern password', noindex: true }),
   component: ForgotPasswordPage
 });
 
 function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
-  const [otp, setOtp] = useState('');
+  const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const passwordsMatch = password === confirmPassword;
-
-  const requestReset = useMutation({
+  const ask = useMutation({
     mutationFn: async () => {
-      const { error } = await authClient.emailOtp.requestPasswordReset({
-        email
-      });
-      if (error) throw new Error(error.message ?? 'Failed to send reset code');
+      const { error } = await authClient.emailOtp.requestPasswordReset({ email });
+      if (error) throw new Error(error.status === 429 ? 'Too many codes were sent. Try again in an hour.' : 'The code could not be sent. Try again in a minute.');
+    },
+    onSuccess: () => {
+      setCode('');
+      reset.reset();
     }
   });
-
-  const resetPassword = useMutation({
+  const reset = useMutation({
     mutationFn: async () => {
-      const { error } = await authClient.emailOtp.resetPassword({
-        email,
-        otp,
-        password
-      });
-      if (error) throw new Error(error.message ?? 'Failed to reset password');
+      const { error } = await authClient.emailOtp.resetPassword({ email, otp: code, password });
+      if (error) throw new Error(error.status === 403 || /attempts/i.test(error.message ?? '') ? 'That code was tried too often. Ask for a new one.' : /password/i.test(error.message ?? '') ? error.message! : 'That code is wrong or older than 5 minutes.');
     },
     onSuccess: () => track('password_reset_completed')
   });
-
-  if (resetPassword.isSuccess) {
+  const slide = '# Forget it, then set a new one';
+  if (reset.isSuccess)
     return (
-      <div className='flex min-h-svh items-center justify-center p-4'>
-        <Card className='w-full max-w-sm'>
-          <CardHeader>
-            <CardTitle>Password reset</CardTitle>
-            <CardDescription>
-              Your password has been updated. You can now sign in.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild className='w-full'>
-              <Link to='/sign-in'>Back to sign in</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <AccountPage title='Your password is changed' about='Every other device was signed out.' theme='atelier' slide={slide}>
+        <Button asChild look='ink' size='lg'>
+          <Link to='/sign-in'>Sign in</Link>
+        </Button>
+      </AccountPage>
     );
-  }
-
   return (
-    <div className='flex min-h-svh items-center justify-center p-4'>
-      <Card className='w-full max-w-sm'>
-        <CardHeader>
-          <CardTitle>Reset your password</CardTitle>
-          <CardDescription>
-            We’ll send a six-digit reset code to your email.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className='flex flex-col gap-4'>
-          <form
-            className='flex flex-col gap-4'
-            onSubmit={(event) => {
-              event.preventDefault();
-              setOtp('');
-              resetPassword.reset();
-              requestReset.mutate();
-            }}
-          >
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='email'>Email</Label>
-              <div className='flex gap-2'>
-                <Input
-                  id='email'
-                  type='email'
-                  autoComplete='email'
-                  required
-                  value={email}
-                  onChange={(event) => {
-                    setEmail(event.target.value);
-                    setOtp('');
-                    requestReset.reset();
-                    resetPassword.reset();
-                  }}
-                />
-                <Button type='submit' disabled={requestReset.isPending}>
-                  {requestReset.isPending
-                    ? 'Sending…'
-                    : requestReset.isSuccess
-                      ? 'Resend code'
-                      : 'Send code'}
-                </Button>
-              </div>
-            </div>
-            {requestReset.error ? (
-              <p className='text-sm text-destructive'>
-                {requestReset.error.message}
-              </p>
-            ) : null}
-          </form>
-          {requestReset.isSuccess ? (
-            <form
-              className='flex flex-col gap-4'
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (!passwordsMatch) return;
-                resetPassword.mutate();
-              }}
-            >
-              <p className='text-sm text-muted-foreground'>
-                Enter the code sent to {email} and choose a new password.
-              </p>
-              <InputOTP
-                maxLength={6}
-                value={otp}
-                onChange={(value) => {
-                  setOtp(value);
-                  resetPassword.reset();
-                }}
-              >
-                <InputOTPGroup>
-                  {Array.from({ length: 6 }, (_, index) => (
-                    <InputOTPSlot key={index} index={index} />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
-              <div className='flex flex-col gap-2'>
-                <Label htmlFor='password'>New password</Label>
-                <Input
-                  id='password'
-                  type='password'
-                  autoComplete='new-password'
-                  minLength={8}
-                  required
-                  value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    resetPassword.reset();
-                  }}
-                />
-              </div>
-              <div className='flex flex-col gap-2'>
-                <Label htmlFor='confirm-password'>Confirm new password</Label>
-                <Input
-                  id='confirm-password'
-                  type='password'
-                  autoComplete='new-password'
-                  minLength={8}
-                  required
-                  aria-invalid={confirmPassword ? !passwordsMatch : undefined}
-                  value={confirmPassword}
-                  onChange={(event) => {
-                    setConfirmPassword(event.target.value);
-                    resetPassword.reset();
-                  }}
-                />
-                {confirmPassword && !passwordsMatch ? (
-                  <p className='text-sm text-destructive'>
-                    Passwords do not match.
-                  </p>
-                ) : null}
-              </div>
-              {resetPassword.error ? (
-                <p className='text-sm text-destructive'>
-                  {resetPassword.error.message}
-                </p>
-              ) : null}
-              <Button
-                type='submit'
-                disabled={
-                  otp.length < 6 || !passwordsMatch || resetPassword.isPending
-                }
-              >
-                {resetPassword.isPending ? 'Resetting…' : 'Reset password'}
-              </Button>
-            </form>
-          ) : null}
-          <Button variant='link' asChild className='h-auto p-0'>
-            <Link to='/sign-in'>Back to sign in</Link>
+    <AccountPage title='Reset your password' about={ask.isSuccess ? `If ${email} has an account, a code is on its way. It works for 5 minutes.` : 'We send a 6-digit code to your email.'} theme='atelier' slide={slide}>
+      {ask.isSuccess ? (
+        <form
+          className='flex flex-col gap-4'
+          onSubmit={(e) => {
+            e.preventDefault();
+            reset.mutate();
+          }}
+        >
+          <CodeField value={code} onChange={setCode} />
+          <Field label='New password' type='password' autoComplete='new-password' minLength={8} maxLength={128} required hint='8 characters or more.' value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Problem>{reset.error?.message}</Problem>
+          <div className='flex flex-wrap items-center gap-4'>
+            <Button type='submit' look='ink' size='lg' disabled={code.length < 6 || reset.isPending}>
+              {reset.isPending ? 'Changing' : 'Change password'}
+            </Button>
+            <Button look='text' className='text-sm' onClick={() => ask.reset()}>
+              Send another code
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <form
+          className='flex flex-col gap-4'
+          onSubmit={(e) => {
+            e.preventDefault();
+            ask.mutate();
+          }}
+        >
+          <Field label='Email' type='email' autoComplete='email' required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Problem>{ask.error?.message}</Problem>
+          <Button type='submit' look='ink' size='lg' disabled={ask.isPending}>
+            {ask.isPending ? 'Sending' : 'Send a code'}
           </Button>
-        </CardContent>
-      </Card>
-    </div>
+        </form>
+      )}
+      <p className='mt-6 text-sm'>
+        <Link to='/sign-in' className='underline underline-offset-4 hover:text-accent'>
+          Back to sign in
+        </Link>
+      </p>
+    </AccountPage>
   );
 }

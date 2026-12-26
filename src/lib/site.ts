@@ -23,8 +23,9 @@ type Site = {
 
 /** What search engines and link previews read about this site. */
 export const site: Site = {
-  name: 'My App',
-  description: 'Built with Layerwise',
+  name: 'Lectern',
+  description:
+    'Paste your notes and get slides that are already set. Change the outline and the layout follows, then present from the same tab with notes and a clock.',
   url: '',
   image: '',
   imageAlt: '',

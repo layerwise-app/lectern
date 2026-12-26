@@ -12,11 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LecternRouteImport } from './routes/lectern'
+import { Route as RemoteRouteImport } from './routes/remote'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as ShelfRouteImport } from './routes/shelf'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SignInOtpRouteImport } from './routes/sign-in_.otp'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiPicturesHashRouteImport } from './routes/api/pictures.$hash'
 import { Route as ApiSharedTokenHashRouteImport } from './routes/api/shared.$token.$hash'
@@ -36,9 +38,24 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LecternRoute = LecternRouteImport.update({
+  id: '/lectern',
+  path: '/lectern',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RemoteRoute = RemoteRouteImport.update({
+  id: '/remote',
+  path: '/remote',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShelfRoute = ShelfRouteImport.update({
+  id: '/shelf',
+  path: '/shelf',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -54,11 +71,6 @@ const SignUpRoute = SignUpRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignInOtpRoute = SignInOtpRouteImport.update({
-  id: '/sign-in_/otp',
-  path: '/sign-in/otp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -81,11 +93,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/lectern': typeof LecternRoute
+  '/remote': typeof RemoteRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/shelf': typeof ShelfRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sign-in/otp': typeof SignInOtpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/pictures/$hash': typeof ApiPicturesHashRoute
   '/api/shared/$token/$hash': typeof ApiSharedTokenHashRoute
@@ -94,11 +108,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/lectern': typeof LecternRoute
+  '/remote': typeof RemoteRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/shelf': typeof ShelfRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sign-in/otp': typeof SignInOtpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/pictures/$hash': typeof ApiPicturesHashRoute
   '/api/shared/$token/$hash': typeof ApiSharedTokenHashRoute
@@ -108,11 +124,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/lectern': typeof LecternRoute
+  '/remote': typeof RemoteRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/shelf': typeof ShelfRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sign-in_/otp': typeof SignInOtpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/pictures/$hash': typeof ApiPicturesHashRoute
   '/api/shared/$token/$hash': typeof ApiSharedTokenHashRoute
@@ -123,11 +141,13 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/forgot-password'
+    | '/lectern'
+    | '/remote'
     | '/robots.txt'
+    | '/shelf'
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
-    | '/sign-in/otp'
     | '/api/auth/$'
     | '/api/pictures/$hash'
     | '/api/shared/$token/$hash'
@@ -136,11 +156,13 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/forgot-password'
+    | '/lectern'
+    | '/remote'
     | '/robots.txt'
+    | '/shelf'
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
-    | '/sign-in/otp'
     | '/api/auth/$'
     | '/api/pictures/$hash'
     | '/api/shared/$token/$hash'
@@ -149,11 +171,13 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/forgot-password'
+    | '/lectern'
+    | '/remote'
     | '/robots.txt'
+    | '/shelf'
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
-    | '/sign-in_/otp'
     | '/api/auth/$'
     | '/api/pictures/$hash'
     | '/api/shared/$token/$hash'
@@ -163,11 +187,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LecternRoute: typeof LecternRoute
+  RemoteRoute: typeof RemoteRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  ShelfRoute: typeof ShelfRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  SignInOtpRoute: typeof SignInOtpRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiPicturesHashRoute: typeof ApiPicturesHashRoute
   ApiSharedTokenHashRoute: typeof ApiSharedTokenHashRoute
@@ -196,11 +222,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lectern': {
+      id: '/lectern'
+      path: '/lectern'
+      fullPath: '/lectern'
+      preLoaderRoute: typeof LecternRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/remote': {
+      id: '/remote'
+      path: '/remote'
+      fullPath: '/remote'
+      preLoaderRoute: typeof RemoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/robots.txt': {
       id: '/robots.txt'
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shelf': {
+      id: '/shelf'
+      path: '/shelf'
+      fullPath: '/shelf'
+      preLoaderRoute: typeof ShelfRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -222,13 +269,6 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in_/otp': {
-      id: '/sign-in_/otp'
-      path: '/sign-in/otp'
-      fullPath: '/sign-in/otp'
-      preLoaderRoute: typeof SignInOtpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -259,11 +299,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  LecternRoute: LecternRoute,
+  RemoteRoute: RemoteRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  ShelfRoute: ShelfRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  SignInOtpRoute: SignInOtpRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiPicturesHashRoute: ApiPicturesHashRoute,
   ApiSharedTokenHashRoute: ApiSharedTokenHashRoute,
