@@ -24,6 +24,8 @@ export type PushInput = Omit<DeckRow, 'rev' | 'title' | 'updatedAt'> & {
   copyId: string;
   /** Such as "Chrome on Mac". */
   device: string;
+  /** The device's time zone, so the label shows the person's own time. */
+  zone?: string;
 };
 
 export type PushResult = { status: 'saved'; rev: number } | { status: 'conflict'; current: DeckRow; copy: DeckRow };
@@ -53,7 +55,15 @@ function check(i: PushInput): void {
 
 const seconds = (v: unknown): number[] | null => (Array.isArray(v) ? v.slice(0, 2000).map((n) => Math.max(0, Math.min(86400, Number(n) || 0))) : null);
 
-const when = (ms: number) => new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(ms);
+const when = (ms: number, zone?: string): string => {
+  const f = (timeZone: string) => new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone }).format(ms);
+  try {
+    if (zone) return f(String(zone).slice(0, 60));
+  } catch {
+    // Not a time zone this server knows.
+  }
+  return `${f('UTC')} UTC`;
+};
 
 /** Saves a deck, or keeps both versions when another device was faster. */
 export async function pushDeck(d: Deps, userId: string, input: PushInput): Promise<PushResult> {
@@ -108,7 +118,7 @@ export async function pushDeck(d: Deps, userId: string, input: PushInput): Promi
   // and this one is saved beside it. The limit does not apply: losing words is worse.
   await d.db
     .insert(decks)
-    .values({ ...values, userId, id: input.copyId, label: `From ${String(input.device || 'another device').slice(0, 60)}, ${when(now)} UTC`, rev: 1, createdAt: new Date(now) })
+    .values({ ...values, userId, id: input.copyId, label: `From ${String(input.device || 'another device').slice(0, 60)}, ${when(now, input.zone)}`, rev: 1, createdAt: new Date(now) })
     .onConflictDoNothing();
   const [copy] = await d.db
     .select()

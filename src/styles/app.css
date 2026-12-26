@@ -275,6 +275,28 @@
   color: var(--muted-foreground);
 }
 
+@media (max-width: 767px) {
+  .manuscript .cm-margin {
+    width: 3.5rem;
+  }
+  .manuscript .cm-content {
+    padding-top: 0.75rem;
+  }
+  .manuscript .cm-scroller {
+    /* 16 px keeps phones from zooming in on a tap */
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .mark-no {
+    right: 0.65rem;
+    width: 2.75rem;
+  }
+  .mark-no small,
+  .crop {
+    display: none;
+  }
+}
+
 @utility no-bar {
   scrollbar-width: none;
   &::-webkit-scrollbar {

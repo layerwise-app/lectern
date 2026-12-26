@@ -37,7 +37,7 @@ async function uploadPictures(text: string): Promise<void> {
 async function push(d: LocalDeck, user: string): Promise<void> {
   await uploadPictures(d.text);
   const copyId = newId();
-  const r = await saveMyDeck({ data: { id: d.id, baseRev: d.owner === user ? d.rev : 0, text: d.text, folder: d.folder, label: d.label, rehearsal: d.rehearsal, createdAt: d.createdAt, deletedAt: d.deletedAt, copyId, device: deviceName() } });
+  const r = await saveMyDeck({ data: { id: d.id, baseRev: d.owner === user ? d.rev : 0, text: d.text, folder: d.folder, label: d.label, rehearsal: d.rehearsal, createdAt: d.createdAt, deletedAt: d.deletedAt, copyId, device: deviceName(), zone: Intl.DateTimeFormat().resolvedOptions().timeZone } });
   if (r.status === 'saved') {
     // Words typed while this was on its way stay unsaved until the next round.
     await idb.changeDeck(d.id, (now) => now && { ...now, owner: user, rev: r.rev, dirty: now.text !== d.text || now.folder !== d.folder || now.deletedAt !== d.deletedAt });

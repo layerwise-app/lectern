@@ -129,7 +129,7 @@ function Shelf() {
         <div className='flex flex-wrap items-end gap-x-6 gap-y-4'>
           <h1 className='text-4xl leading-none'>{trash ? 'Trash' : 'Shelf'}</h1>
           <Input type='search' aria-label='Search every deck' placeholder='Search every word, notes too' value={q} onChange={(e) => setQ(e.target.value)} className='max-w-xs max-sm:order-last max-sm:max-w-none' />
-          <span className='ml-auto flex flex-wrap gap-2'>
+          <span className='ml-auto flex flex-wrap gap-2 max-sm:ml-0 max-sm:w-full'>
             <Button onClick={() => file.current?.click()}>Open Markdown</Button>
             <Button onClick={() => setNotes('')}>From notes</Button>
             <Button look='live' onClick={() => void blank()}>

@@ -13,6 +13,18 @@ export const Route = createFileRoute('/remote')({
 
 type Phase = 'joining' | 'live' | 'used' | 'over' | 'none' | 'offline';
 
+/** A code works once, so this page must never trade it twice, even if it mounts again. */
+const joins = new Map<string, ReturnType<typeof joinRemote>>();
+const joinOnce = (code: string) => {
+  let j = joins.get(code);
+  if (!j) {
+    j = joinRemote({ data: { code } });
+    joins.set(code, j);
+    j.catch(() => joins.delete(code));
+  }
+  return j;
+};
+
 /** The phone in the speaker's hand. */
 function Remote() {
   const [phase, setPhase] = useState<Phase>('joining');
@@ -22,7 +34,7 @@ function Remote() {
   const [, tick] = useState(0);
   const key = useRef('');
   const got = useRef(0);
-  const want = useRef<{ wish: Wish; until: number } | null>(null);
+  const want = useRef<{ wish: Wish; until: number; heard: number } | null>(null);
   const send = useRef<(w: Wish) => void>(() => undefined);
 
   useEffect(() => {
@@ -32,9 +44,9 @@ function Remote() {
       const code = location.hash.slice(1);
       try {
         if (code) {
-          const r = await joinRemote({ data: { code } });
-          history.replaceState(null, '', '/remote');
+          const r = await joinOnce(code);
           if (!r) return setPhase('used');
+          history.replaceState(history.state, '', '/remote');
           key.current = r.key;
           sessionStorage.setItem(KEEP, JSON.stringify(r));
           setScript(r.script);
@@ -64,9 +76,10 @@ function Remote() {
         }
         got.current = Date.now() - Math.max(0, v.now - v.state.at);
         const w = want.current;
+        if (wish && w?.wish === wish) w.heard = v.now;
         const s = v.state;
         // Shows what was asked for until the big screen has caught up.
-        if (w && Date.now() < w.until && ((w.wish.index !== undefined && w.wish.index !== s.index) || (w.wish.black !== undefined && w.wish.black !== s.black))) setState({ ...s, ...w.wish });
+        if (w && Date.now() < w.until && !(w.heard && v.state.at > w.heard) && ((w.wish.index !== undefined && w.wish.index !== s.index) || (w.wish.black !== undefined && w.wish.black !== s.black))) setState({ ...s, ...w.wish });
         else {
           want.current = null;
           setState(s);
@@ -76,7 +89,7 @@ function Remote() {
         if (++misses > 1) setLost(true);
       };
       send.current = (wish) => {
-        want.current = { wish, until: Date.now() + 2500 };
+        want.current = { wish, until: Date.now() + 2500, heard: 0 };
         setState((s) => s && { ...s, ...wish });
         navigator.vibrate?.(12);
         void ask(wish).catch(miss);

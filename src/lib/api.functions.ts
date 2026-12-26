@@ -3,7 +3,7 @@ import { listDecks, pullDecks, type PushInput, pushDeck, removeDeck } from '~/se
 import { pictureMeta, usage } from '~/server/pictures';
 import { claimRemote, endRemote, readRemote, type Script, startRemote, syncTalk, type TalkState, type Wish } from '~/server/remotes';
 import { open, signedIn } from './api.middleware';
-import { getShare, openShare, setShare, type ShareChange } from '~/server/shares';
+import { countOpen, getShare, openShare, setShare, type ShareChange } from '~/server/shares';
 
 /*
  * Everything the browser can ask of the server. Functions with `signedIn`
@@ -56,8 +56,13 @@ export const changeShare = createServerFn({ method: 'POST' })
 /** Open to anyone who holds the link. */
 export const visitShare = createServerFn({ method: 'POST' })
   .middleware([open])
-  .validator((v: { token: string; password?: string; grant?: string }) => ({ token: text(v.token), password: v.password === undefined ? undefined : text(v.password, 128), grant: v.grant === undefined ? undefined : text(v.grant) }))
+  .validator((v: { token: string; password?: string; grant?: string; peek?: boolean }) => ({ token: text(v.token), peek: v.peek === true, password: v.password === undefined ? undefined : text(v.password, 128), grant: v.grant === undefined ? undefined : text(v.grant) }))
   .handler(({ data, context }) => openShare(context.deps, data.token, data));
+
+export const countVisit = createServerFn({ method: 'POST' })
+  .middleware([open])
+  .validator((v: { token: string; grant: string }) => ({ token: text(v.token), grant: text(v.grant) }))
+  .handler(({ data, context }) => countOpen(context.deps, data.token, data.grant));
 
 export const beginRemote = createServerFn({ method: 'POST' })
   .middleware([signedIn])

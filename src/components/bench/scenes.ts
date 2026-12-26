@@ -8,11 +8,11 @@ import { sceneHtml } from '~/player/player.js';
 const drawn = new WeakMap<Scene, { key: string; html: string }>();
 
 /** Markup of a scene, kept until 1 of its pictures changes. */
-export function htmlOf(scene: Scene, label: string, small = false): string {
-  const key = `${label}|${small}|${scene.items.map((i) => (i.t === 'image' ? (pictureUrl(i, small) ?? '-') : '')).join('')}`;
+export function htmlOf(scene: Scene, label: string, small = false, links = false): string {
+  const key = `${label}|${small}|${links}|${scene.items.map((i) => (i.t === 'image' ? (pictureUrl(i, small) ?? '-') : '')).join('')}`;
   const hit = drawn.get(scene);
   if (hit?.key === key) return hit.html;
-  const html = sceneHtml(scene, { pic: (i) => pictureUrl(i, small), label });
+  const html = sceneHtml(scene, { pic: (i) => pictureUrl(i, small), label, links });
   drawn.set(scene, { key, html });
   return html;
 }

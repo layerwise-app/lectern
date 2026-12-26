@@ -250,12 +250,20 @@ export function readPlain(text: string): Note[] {
       notes.push({ kind: 'quote', text: tidy(l.replace(/^>\s*/, '')) });
       continue;
     }
+    // A line in quotation marks, with who said it on the next line.
+    const by = /^\s*(?:—|–|--?)\s*(\p{Lu}.{1,80})$/u.exec(lines[i + 1] ?? '');
+    if (/^["“].+["”]$/.test(l) && by) {
+      flush();
+      notes.push({ kind: 'quote', text: `${tidy(l.slice(1, -1))}\n\n— ${tidy(by[1]!)}` });
+      i++;
+      continue;
+    }
     // A short line alone, without a full stop, that introduces more text.
     const words = l.split(/\s+/).length;
     const alone = !para && blankAt(i - 1);
     const shout = l.length > 3 && l === l.toUpperCase() && /[A-Z]/.test(l) && words <= 10;
     const colon = /:$/.test(l) && words <= 10;
-    if (alone && words <= 10 && l.length <= 80 && (shout || colon || (!/[.!?,;:]$/.test(l) && (blankAt(i + 1) ? !blankAt(i + 2) : (lines[i + 1]!.trim().split(/\s+/).length > 10 || /^\s*[-*•\d]/.test(lines[i + 1]!)))))) {
+    if (alone && words <= 10 && l.length <= 80 && (shout || colon || (!/[.!?,;:]$/.test(l) && (blankAt(i + 1) ? !blankAt(i + 2) : (lines[i + 1]!.trim().split(/\s+/).length > 10 || /^\s*[-*•\d]|\t|\|/.test(lines[i + 1]!)))))) {
       notes.push({ kind: 'h', level: notes.length ? 2 : 1, text: shout ? l.charAt(0) + l.slice(1).toLowerCase() : l.replace(/:$/, '') });
       continue;
     }

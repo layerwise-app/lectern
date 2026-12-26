@@ -148,3 +148,10 @@ it('ends a slide’s notes at the next slide', () => {
   expect(parseSlide(t, 0, 20, 0).notes).toBe('say this');
   expect(parseDeck(t).slides[1]!.notes).toBe('');
 });
+
+
+it('sees a heading right above a pasted table, and a quote with its source', () => {
+  const o = outlineFrom({ text: 'What we did\n\n1. First\n2. Second\n\nWhat it costs\nItem\tDollars\nCloth\t84\nSeed\t95\n\n"The garden does not care."\n- Marta Ruiz, founder\n' });
+  expect(o).toContain('# What it costs\n\n| Item | Dollars |');
+  expect(o).toContain('> The garden does not care.\n\n— Marta Ruiz, founder');
+});

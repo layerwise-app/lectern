@@ -79,7 +79,7 @@ async function granted(d: Deps, s: typeof shares.$inferSelect, grant: string): P
 }
 
 /** What a visitor with the link gets: never notes, times, or the owner's name. */
-export async function openShare(d: Deps, token: string, o: { password?: string; grant?: string } = {}): Promise<OpenResult> {
+export async function openShare(d: Deps, token: string, o: { password?: string; grant?: string; peek?: boolean } = {}): Promise<OpenResult> {
   const s = await live(d, token);
   if (!s) return { status: 'gone' };
   if (s.passwordHash && !(o.grant && (await granted(d, s, o.grant)))) {
@@ -102,8 +102,14 @@ export async function openShare(d: Deps, token: string, o: { password?: string; 
     .where(and(eq(decks.userId, s.userId), eq(decks.id, s.deckId), isNull(decks.deletedAt)));
   if (!deck) return { status: 'gone' };
   const text = publicText(deck.text);
-  if (!o.grant) await d.db.update(shares).set({ opens: sql`${shares.opens} + 1` }).where(eq(shares.id, s.id));
+  if (!o.grant && !o.peek) await d.db.update(shares).set({ opens: sql`${shares.opens} + 1` }).where(eq(shares.id, s.id));
   return { status: 'ok', deck: { text, title: parseDeck(text).meta.title, pictures: await pictureMeta(d, s.userId, pictureRefs(text)), grant: await grantFor(d, s) } };
+}
+
+/** Counts 1 opening, once the page is really on someone's screen. No cookie, no address. */
+export async function countOpen(d: Deps, token: string, grant: string): Promise<void> {
+  const s = await live(d, token);
+  if (s && (await granted(d, s, grant))) await d.db.update(shares).set({ opens: sql`${shares.opens} + 1` }).where(eq(shares.id, s.id));
 }
 
 /** A picture on a shared deck: only while the link works, only if a slide shows it. */

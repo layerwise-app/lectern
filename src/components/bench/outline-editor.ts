@@ -25,6 +25,15 @@ class Nothing extends WidgetType {
     return document.createElement('div');
   }
 }
+class Dots extends WidgetType {
+  toDOM() {
+    const s = document.createElement('span');
+    s.className = 'o-dim';
+    s.textContent = '…';
+    return s;
+  }
+}
+const short = Decoration.replace({ widget: new Dots() });
 const hidden = Decoration.replace({ widget: new Nothing(), block: true });
 
 /** The settings on top of the file are changed by the bar, not by hand. */
@@ -106,22 +115,33 @@ function dress(view: EditorView): DecorationSet {
       dim(m.index, m.index + m[1]!.length);
       dim(m.index + m[1]!.length + m[2]!.length, m.index + m[0].length);
     }
+    // The name of a picture from a file is a long code; its first letters do.
+    for (const m of t.matchAll(/pic:[0-9a-f]{4}([0-9a-f]{28})/g)) if (shown) out.push(short.range(l.from + m.index + 8, l.from + m.index + 36));
     for (const m of t.matchAll(/\|/g)) dim(m.index, m.index + 1);
   }
   return Decoration.set(out, true);
 }
 
+const only = (d: DecorationSet) => d.update({ filter: (_a, _b, v) => v === short });
+
 const dressing = ViewPlugin.fromClass(
   class {
     decorations: DecorationSet;
+    codes: DecorationSet;
     constructor(view: EditorView) {
       this.decorations = dress(view);
+      this.codes = only(this.decorations);
     }
     update(u: ViewUpdate) {
-      if (u.docChanged || u.viewportChanged) this.decorations = dress(u.view);
+      if (!u.docChanged && !u.viewportChanged) return;
+      this.decorations = dress(u.view);
+      this.codes = only(this.decorations);
     }
   },
-  { decorations: (p) => p.decorations }
+  {
+    decorations: (p) => p.decorations,
+    provide: (p) => EditorView.atomicRanges.of((v) => v.plugin(p)?.codes ?? Decoration.none)
+  }
 );
 
 /* ---- The margin: slide numbers and the setting each slide got ---- */

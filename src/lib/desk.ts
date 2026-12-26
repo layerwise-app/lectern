@@ -155,7 +155,9 @@ export function addBlocks(md: string, select?: [number, number]): void {
   const end = s.notesFrom >= 0 ? s.notesFrom : s.to;
   const at = s.from + text.slice(s.from, end).trimEnd().length;
   const lead = at === s.from ? '\n' : '\n\n';
-  const insert = `${lead}${md}\n${text.slice(at, end).startsWith('\n\n') || end === text.length ? '' : '\n'}`;
+  // Blank lines that follow are reused, so the outline keeps its spacing.
+  const rest = text.slice(at);
+  const insert = `${lead}${md}${rest.startsWith('\n\n') || (!rest.trim() && rest) ? '' : rest.startsWith('\n') ? '\n' : '\n\n'}`;
   const base = at + lead.length;
   edit([{ from: at, to: at, insert }], { anchor: base + (select?.[0] ?? md.length), head: base + (select?.[1] ?? md.length) }, { focus: true });
 }

@@ -37,7 +37,7 @@ function SignUpPage() {
         title='Confirm your email'
         about={
           <>
-            We sent a code to <b className='break-all text-foreground'>{email}</b>. It works for 5 minutes. Your decks are already in your account.
+            We sent a code to <b className='wrap-anywhere text-foreground'>{email}</b>. It works for 5 minutes. Your decks are already in your account.
           </>
         }
         theme='broadside'
