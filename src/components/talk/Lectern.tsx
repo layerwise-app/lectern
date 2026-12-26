@@ -36,6 +36,7 @@ export function Lectern({ deck, pages, plan, talk, wish, rehearse, onSecond }: {
     try {
       const v = Number(localStorage.getItem('lectern-notes-size') ?? NaN);
       if (SIZES[v]) setSize(v);
+      else if (window.innerWidth < 640) setSize(1);
     } catch {
       // The usual size is fine.
     }
@@ -61,7 +62,7 @@ export function Lectern({ deck, pages, plan, talk, wish, rehearse, onSecond }: {
   const notes = useRef<HTMLDivElement>(null);
   useEffect(() => void notes.current?.scrollTo(0, 0), [talk.page]);
 
-  const btn = 'inline-flex min-h-11 items-center justify-center px-4 text-sm font-semibold hover:bg-background/12 disabled:opacity-40';
+  const btn = 'inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center px-4 text-sm font-semibold hover:bg-background/12 disabled:opacity-40';
   const small = 'font-mono text-xs text-lectern-soft';
   return (
     <div className='relative flex h-full flex-col bg-lectern text-background [--ring:var(--live)]'>
@@ -87,7 +88,7 @@ export function Lectern({ deck, pages, plan, talk, wish, rehearse, onSecond }: {
         </div>
         <Timeline plan={plan} total={total} slide={ref.slide} secs={secs} />
       </div>
-      <div className='grid min-h-0 flex-1 max-md:grid-rows-[auto_1fr] md:grid-cols-[1fr_minmax(18rem,38%)]'>
+      <div className='grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] max-md:grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_minmax(18rem,38%)]'>
         <section aria-label='Notes' className='relative flex min-h-0 flex-col max-md:order-2'>
           <div ref={notes} tabIndex={0} className='min-h-0 flex-1 overflow-y-auto px-6 py-6 outline-offset-[-3px] max-sm:px-4'>
             {slide.notes ? (
@@ -102,13 +103,13 @@ export function Lectern({ deck, pages, plan, talk, wish, rehearse, onSecond }: {
           </div>
         </section>
         <section aria-label='Slides' className='flex min-h-0 flex-col gap-4 border-l border-lectern-rule p-5 max-md:order-1 max-md:h-[24dvh] max-md:flex-row max-md:border-l-0 max-md:border-b max-md:p-3'>
-          <div className='flex min-h-0 flex-[3] flex-col max-md:flex-[1.4]'>
-            <p className={cn(small, 'mb-1.5')}>{talk.black ? 'Screen is black' : 'On screen'}</p>
+          <div className='flex min-h-0 min-w-0 flex-[3] flex-col max-md:flex-[1.4]'>
+            <p className={cn(small, 'mb-1.5')}><span className='whitespace-nowrap'>{talk.black ? 'Screen is black' : 'On screen'}</span></p>
             <div className={cn('min-h-0 flex-1', talk.black && 'opacity-25')}>
               <Mini deck={deck} pages={pages} at={talk.page} moves />
             </div>
           </div>
-          <div className='flex min-h-0 flex-[2] flex-col max-md:flex-1'>
+          <div className='flex min-h-0 min-w-0 flex-[2] flex-col max-md:flex-1'>
             <p className={cn(small, 'mb-1.5 truncate')}>{next ? `Next: ${slideName(deck.slides[next.slide])}` : 'This is the last slide'}</p>
             <div className='min-h-0 flex-1'>{next && <Mini deck={deck} pages={pages} at={talk.page + 1} />}</div>
           </div>

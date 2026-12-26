@@ -69,7 +69,7 @@ export function Look({ deck, text, onDone }: { deck: Deck; text: string; onDone:
   const [drag, setDrag] = useState<number | null>(null);
 
   return (
-    <div className='grid min-h-0 flex-1 bg-bench max-lg:grid-rows-[auto_1fr] max-lg:overflow-y-auto lg:grid-cols-[20rem_1fr]'>
+    <div className='grid min-h-0 flex-1 bg-bench grid-cols-[minmax(0,1fr)] max-lg:grid-rows-[auto_1fr] max-lg:overflow-y-auto lg:grid-cols-[20rem_minmax(0,1fr)]'>
       <LookPanel deck={deck} text={text} onDone={onDone} />
       <div className='min-h-0 px-4 pb-8 sm:px-6 lg:overflow-y-auto'>
         <div ref={grid} className='pt-5'>
@@ -125,7 +125,7 @@ function LookPanel({ deck, text, onDone }: { deck: Deck; text: string; onDone: (
     changeMeta({ theme: id });
   };
   return (
-    <div className='no-bar border-b bg-background px-5 py-5 lg:overflow-y-auto lg:border-r lg:border-b-0'>
+    <div className='no-bar min-w-0 border-b bg-background px-5 py-5 lg:overflow-y-auto lg:border-r lg:border-b-0'>
       <div className='flex items-baseline justify-between'>
         <h2 className='text-lg'>Look</h2>
         <button type='button' onClick={onDone} className='text-sm font-semibold underline underline-offset-4 hover:text-accent'>

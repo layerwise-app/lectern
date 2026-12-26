@@ -52,7 +52,7 @@ function search(decks: LocalDeck[], q: string): Hit[] {
     }
     const slide = slideAt(parsed, at);
     const line = deck.text.slice(deck.text.lastIndexOf('\n', at) + 1, (deck.text.indexOf('\n', at) + 1 || deck.text.length + 1) - 1);
-    const clean = line.replace(/^[#>\-*\s\d.]+(?=\S)/, (m) => (/\d/.test(m) ? m : '')).replace(/\*\*|\]\([^)]*\)(\{[^}]*\})?|!?\[/g, '');
+    const clean = line.replace(/^[#>\-—*\s\d.]+(?=\S)/, (m) => (/\d/.test(m) ? m : '')).replace(/\*\*|\]\([^)]*\)(\{[^}]*\})?|!?\[/g, '');
     const k = clean.toLowerCase().indexOf(words[0]!);
     const from = Math.max(0, k - 34);
     out.push({ deck, found: `${from ? '…' : ''}${clean.slice(from, from + 92)}${clean.length > from + 92 ? '…' : ''}`, slide });

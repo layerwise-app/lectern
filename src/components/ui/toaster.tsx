@@ -7,7 +7,7 @@ export const Toaster = () => (
     toastOptions={{
       unstyled: true,
       classNames: {
-        toast: 'flex w-[min(26rem,calc(100vw-2rem))] items-center gap-4 border border-foreground bg-foreground px-4 py-3 text-sm text-background',
+        toast: 'flex font-sans w-[min(26rem,calc(100vw-2rem))] items-center gap-4 border border-foreground bg-foreground px-4 py-3 text-sm text-background',
         content: 'flex-1',
         actionButton: 'min-h-7 shrink-0 font-semibold underline underline-offset-4',
         closeButton: 'hidden'

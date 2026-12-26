@@ -377,7 +377,7 @@ function Results({ session, onAgain, onEnd }: { session: Session; onAgain: () =>
   const most = Math.max(1, ...took, ...plan);
   const total = elapsed(t) / 1000;
   const whole = plan.reduce((a, b) => a + b, 0);
-  const seen = took.filter((v) => v >= 1).length;
+  const seen = took.filter((v) => v > 0).length;
   const worst = useMemo(() => took.map((v, i) => ({ i, d: v - plan[i]! })).sort((a, b) => b.d - a.d)[0]!, []);
   const use = () => {
     // 1 change to the outline, so 1 undo takes it back.
