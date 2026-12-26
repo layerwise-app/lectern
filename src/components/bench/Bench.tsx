@@ -117,7 +117,7 @@ export function Bench({ wanted }: { wanted?: string }) {
         if (mine !== run) return;
         const n = d.slides.length;
         const t0 = performance.now();
-        const span = Math.min(780, 160 + n * 45);
+        const span = Math.min(600, 120 + n * 34);
         const step = (now: number) => {
           const to = Math.floor(((now - t0) / span) * n);
           if (to >= n) {

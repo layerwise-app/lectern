@@ -7,7 +7,7 @@ import { Choice } from '~/components/ui/choice';
 import { changeMeta, desk, goTo, moveSlide } from '~/lib/desk';
 import { clock, planned } from '~/lib/clock';
 import { cn } from '~/lib/utils';
-import { fontsFor, layOf } from './scenes';
+import { fontsFor, htmlOf, labelOf, layOf } from './scenes';
 import { Thumb } from './Thumb';
 
 /** The look of the whole deck, next to every slide in it. */
@@ -38,6 +38,31 @@ export function Look({ deck, text, onDone }: { deck: Deck; text: string; onDone:
     return () => ro.disconnect();
   }, [deck.slides.length, deck.meta.format, tall]);
   useEffect(() => void themes.forEach((t) => void fontsFor({ ...deck.meta, theme: t.id })), []);
+
+  // Sets the other 5 themes while nothing else happens, so a change is only drawing.
+  const k0 = useRef(false);
+  useEffect(() => {
+    let stop = false;
+    let k = 0;
+    const n = deck.slides.length;
+    const others = themes.filter((t) => t.id !== deck.meta.theme);
+    const idle = window.requestIdleCallback ?? ((fn: (d: { timeRemaining: () => number }) => void) => window.setTimeout(() => fn({ timeRemaining: () => 6 }), 30));
+    const work = (d: { timeRemaining: () => number }) => {
+      while (!stop && k < n * others.length && d.timeRemaining() > 4) {
+        const s = deck.slides[k % n]!;
+        const meta = { ...deck.meta, theme: others[Math.floor(k / n)]!.id };
+        htmlOf(layOf(text, s, meta, n).scenes[0]!, labelOf(s, n), true);
+        k++;
+      }
+      if (!stop && k < n * others.length) idle(work);
+    };
+    const t = setTimeout(() => idle(work), k0.current ? 1400 : 200);
+    k0.current = true;
+    return () => {
+      stop = true;
+      clearTimeout(t);
+    };
+  }, [text]);
 
   const plan = useMemo(() => planned(deck), [deck]);
   const at = desk.use((d) => d.slide);

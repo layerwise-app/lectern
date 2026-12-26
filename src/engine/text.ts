@@ -195,8 +195,8 @@ function breakLines(words: Word[], width: number, balance: boolean): [number, nu
     lineW += w.w + w.space;
   }
   const target = balance ? Math.min(width, (total / greedy) * 1.06) : width;
-  const best = new Array<number>(n + 1).fill(Infinity);
-  const next = new Array<number>(n + 1).fill(n);
+  const best = Array.from({ length: n + 1 }, () => Infinity);
+  const next = Array.from({ length: n + 1 }, () => n);
   best[n] = 0;
   for (let i = n - 1; i >= 0; i--) {
     let sum = 0;

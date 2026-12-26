@@ -2,7 +2,6 @@ import type {
   Block,
   ChartKind,
   Deck,
-  DeckMeta,
   FormatId,
   Inline,
   ListItem,

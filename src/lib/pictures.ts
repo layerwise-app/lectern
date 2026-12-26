@@ -20,7 +20,14 @@ export const setPictureSource = (fn: typeof source) => {
 export const isSample = (ref: string) => ref in samplePictures;
 export const isHash = (ref: string) => /^[0-9a-f]{32}$/.test(ref);
 
-const bump = () => pictureStore.set({ version: pictureStore.get().version + 1 });
+let bumping = 0;
+/** Pictures often arrive together; they are drawn together too. */
+const bump = () => {
+  bumping ||= window.setTimeout(() => {
+    bumping = 0;
+    pictureStore.set({ version: pictureStore.get().version + 1 });
+  }, 50);
+};
 
 export function addInfos(more: Pictures) {
   pictureStore.set({ infos: { ...pictureStore.get().infos, ...more }, version: pictureStore.get().version + 1 });
@@ -151,7 +158,7 @@ export async function loadInfos(text: string, signedIn: boolean): Promise<void> 
 
 const hashOf = async (blob: Blob) => {
   const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
-  return [...d.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return Array.from(d.slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
 };
 
 /**

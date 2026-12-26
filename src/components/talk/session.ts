@@ -143,7 +143,10 @@ export function createSession(text: string, from: number, rehearse: boolean, sig
         }
         const was = store.get().phone;
         const status = !v.joined ? 'waiting' : (v.phoneAgo ?? 0) > 6000 ? 'lost' : 'joined';
-        if (was.status !== status) store.set({ phone: { ...was, status } }), say({ type: 'talk', talk: store.get() });
+        if (was.status !== status) {
+          store.set({ phone: { ...was, status } });
+          say({ type: 'talk', talk: store.get() });
+        }
         if (v.wish && v.seq > seen) {
           seen = v.seq;
           if (v.wish.index !== undefined && v.wish.index !== store.get().page) wish({ type: 'go', page: v.wish.index });

@@ -204,7 +204,7 @@ export function readPlain(text: string): Note[] {
       flush();
       continue;
     }
-    if (/^```/.test(l)) {
+    if (l.startsWith('```')) {
       flush();
       const code: string[] = [];
       while (++i < lines.length && !/^\s*```/.test(lines[i]!)) code.push(lines[i]!);
@@ -245,7 +245,7 @@ export function readPlain(text: string): Note[] {
       notes.push({ kind: 'li', ordered: !!li[3], level: li[1]!.length >= 2 && notes[notes.length - 1]?.kind === 'li' ? 1 : 0, text: tidy(li[4]!) });
       continue;
     }
-    if (/^>/.test(l)) {
+    if (l.startsWith('>')) {
       flush();
       notes.push({ kind: 'quote', text: tidy(l.replace(/^>\s*/, '')) });
       continue;
@@ -262,7 +262,7 @@ export function readPlain(text: string): Note[] {
     const words = l.split(/\s+/).length;
     const alone = !para && blankAt(i - 1);
     const shout = l.length > 3 && l === l.toUpperCase() && /[A-Z]/.test(l) && words <= 10;
-    const colon = /:$/.test(l) && words <= 10;
+    const colon = l.endsWith(':') && words <= 10;
     if (alone && words <= 10 && l.length <= 80 && (shout || colon || (!/[.!?,;:]$/.test(l) && (blankAt(i + 1) ? !blankAt(i + 2) : (lines[i + 1]!.trim().split(/\s+/).length > 10 || /^\s*[-*•\d]|\t|\|/.test(lines[i + 1]!)))))) {
       notes.push({ kind: 'h', level: notes.length ? 2 : 1, text: shout ? l.charAt(0) + l.slice(1).toLowerCase() : l.replace(/:$/, '') });
       continue;

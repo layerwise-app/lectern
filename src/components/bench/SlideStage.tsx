@@ -1,7 +1,7 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FORMATS } from '~/engine/layout';
 import type { Block, Deck, Picture, Scene, Slide } from '~/engine/types';
-import { desk, deckOf, edit, getEditor, wave } from '~/lib/desk';
+import { desk, edit, getEditor, wave } from '~/lib/desk';
 import { pictureStore } from '~/lib/pictures';
 import { glide } from '~/player/player.js';
 import { htmlOf, labelOf, layOf, lookOf } from './scenes';

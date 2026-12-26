@@ -28,7 +28,7 @@ export function treatPixels(data: Uint8ClampedArray, w: number, h: number, t: Tr
       const red = Math.max(0, r - g);
       for (let k = 0; k < 3; k++) {
         const base = dark[k]! + (paper[k]! - dark[k]!) * g;
-        data[i + k] = base * (1 - red) + accent[k]! * red + (dark[k]! - base) * 0;
+        data[i + k] = base * (1 - red) + accent[k]! * red;
       }
     }
     return;

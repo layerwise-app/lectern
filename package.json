@@ -1,5 +1,5 @@
 {
-  "name": "layerwise-app",
+  "name": "lectern",
   "private": true,
   "packageManager": "pnpm@11.20.0",
   "sideEffects": false,
@@ -14,7 +14,9 @@
     "cf-typegen": "wrangler types",
     "auth:generate": "pnpm dlx auth@latest generate",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node scripts/migrate-local.mjs"
+    "db:migrate": "node scripts/migrate-local.mjs",
+    "test": "vitest run",
+    "lint": "oxlint src scripts tests"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
