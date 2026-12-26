@@ -27,8 +27,8 @@ export const site: Site = {
   description:
     'Paste your notes and get slides that are already set. Change the outline and the layout follows, then present from the same tab with notes and a clock.',
   url: '',
-  image: '',
-  imageAlt: '',
+  image: '/og-image.png',
+  imageAlt: 'An outline on the left and the slide it became on the right, in Lectern',
   googleSiteVerification: ''
 };
 
