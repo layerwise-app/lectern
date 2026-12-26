@@ -202,17 +202,24 @@ export function splitText(text: string, s: Slide, meta: DeckMeta, count: number,
   return out;
 }
 
-export type PageRef = { slide: number; part: number; parts: number; scene: Scene };
+export type PageRef = {
+  slide: number;
+  part: number;
+  parts: number;
+  scene: Scene;
+  /** Add this to a run's `from` to find it in the text as it is now. */
+  shift: number;
+};
 
-const memo = new Map<string, Laid>();
+const memo = new Map<string, Laid & { at: number }>();
 
 /** Sets a slide, reusing the result while its words and the theme are the same. */
-export function layoutCached(text: string, s: Slide, meta: DeckMeta, count: number, pics: Pictures): Laid {
+export function layoutCached(text: string, s: Slide, meta: DeckMeta, count: number, pics: Pictures): Laid & { at: number } {
   const marks = s.blocks.map((b: Block) => (b.t === 'picture' ? (pics[b.ref]?.lum.slice(0, 8) ?? '-') : '')).join('');
-  const key = [text.slice(s.from, s.notesFrom >= 0 ? s.notesFrom : s.to), s.from, s.index, count, meta.theme, meta.format, meta.paper, meta.accent, meta.display, meta.text, meta.title, marks].join('\u0001');
+  const key = [text.slice(s.from, s.notesFrom >= 0 ? s.notesFrom : s.to), s.index, count, meta.theme, meta.format, meta.paper, meta.accent, meta.display, meta.text, meta.title, marks].join('\u0001');
   let r = memo.get(key);
   if (!r) {
-    r = layoutSlide(text, s, meta, count, pics);
+    r = { ...layoutSlide(text, s, meta, count, pics), at: s.from };
     if (memo.size > 900) for (const k of [...memo.keys()].slice(0, 300)) memo.delete(k);
     memo.set(key, r);
   }
@@ -222,7 +229,7 @@ export function layoutCached(text: string, s: Slide, meta: DeckMeta, count: numb
 /** All pages of a deck, in order. */
 export function layoutDeck(text: string, pics: Pictures, deck: Deck = parseDeck(text)): PageRef[] {
   return deck.slides.flatMap((s) => {
-    const { scenes } = layoutCached(text, s, deck.meta, deck.slides.length, pics);
-    return scenes.map((scene, part) => ({ slide: s.index, part, parts: scenes.length, scene }));
+    const { scenes, at } = layoutCached(text, s, deck.meta, deck.slides.length, pics);
+    return scenes.map((scene, part) => ({ slide: s.index, part, parts: scenes.length, scene, shift: s.from - at }));
   });
 }

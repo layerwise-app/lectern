@@ -282,7 +282,7 @@ export function setText(inl: Inline[], width: number, s: TextStyle): SetText | n
     else if (align === 'right') l.x = width - l.w;
     else if (!s.flush && (lines.length > 1 || s.balance)) {
       const first = l.runs[0]?.text[0] ?? '';
-      if (HANG.test(first)) l.x = -widthEm(first, l.runs[0]!.face) * s.size;
+      if (HANG.test(first)) l.x = -Math.min(38, widthEm(first, l.runs[0]!.face) * s.size);
     }
   }
   const lastBreak = breaks[breaks.length - 1];

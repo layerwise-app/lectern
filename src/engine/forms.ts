@@ -372,7 +372,7 @@ function quoteForm(c: Ctx, b: Extract<Block, { t: 'quote' }>, box: Box, size: nu
     return { items, h: wood.h + (src ? 48 + src.h : 0), size };
   }
   const t = display
-    ? setText(inl, box.w, displayStyle(c, size * 1.25, { align, role: 'text', caps: false, lh: 1.08, track: c.th.title.track * 0.4 }))
+    ? setText(inl, box.w, displayStyle(c, size * 1.25, { align, role: 'text', caps: false, lh: 1.08, track: c.th.title.track * 0.4, flush: c.th.title.justify }))
     : setText(inl, Math.min(box.w, measureCap(c, size) * 0.9), bodyStyle(c, size, { face: c.f.italic, balance: true, align, lh: 1.26 }));
   if (!t) return null;
   const items: Item[] = [put(t, center && !display ? (box.w - Math.min(box.w, measureCap(c, size) * 0.9)) / 2 : 0, 0)];

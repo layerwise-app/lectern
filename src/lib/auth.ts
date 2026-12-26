@@ -22,14 +22,21 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: 'sqlite', schema }),
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: 8,
+    // A reset signs out every other device.
+    revokeSessionsOnPasswordReset: true,
     password: { verify: verifyImportedPassword }
   },
+  // Codes confirm an address or reset a password; they never sign anyone in.
+  disabledPaths: ['/sign-in/email-otp', '/email-otp/request-email-change', '/email-otp/change-email'],
   plugins: [
     emailOTP({
+      sendVerificationOnSignUp: true,
       otpLength: 6,
       expiresIn: 300,
       allowedAttempts: 3,
       async sendVerificationOTP({ email, otp, type }) {
+        if (type === 'sign-in') return;
         await sendAuthEmail({
           email,
           otp,

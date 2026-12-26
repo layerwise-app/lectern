@@ -18,6 +18,8 @@ import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SignInOtpRouteImport } from './routes/sign-in_.otp'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiPicturesHashRouteImport } from './routes/api/pictures.$hash'
+import { Route as ApiSharedTokenHashRouteImport } from './routes/api/shared.$token.$hash'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +66,16 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPicturesHashRoute = ApiPicturesHashRouteImport.update({
+  id: '/api/pictures/$hash',
+  path: '/api/pictures/$hash',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSharedTokenHashRoute = ApiSharedTokenHashRouteImport.update({
+  id: '/api/shared/$token/$hash',
+  path: '/api/shared/$token/$hash',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -75,6 +87,8 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sign-in/otp': typeof SignInOtpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/pictures/$hash': typeof ApiPicturesHashRoute
+  '/api/shared/$token/$hash': typeof ApiSharedTokenHashRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -86,6 +100,8 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sign-in/otp': typeof SignInOtpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/pictures/$hash': typeof ApiPicturesHashRoute
+  '/api/shared/$token/$hash': typeof ApiSharedTokenHashRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -98,6 +114,8 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sign-in_/otp': typeof SignInOtpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/pictures/$hash': typeof ApiPicturesHashRoute
+  '/api/shared/$token/$hash': typeof ApiSharedTokenHashRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -111,6 +129,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sign-in/otp'
     | '/api/auth/$'
+    | '/api/pictures/$hash'
+    | '/api/shared/$token/$hash'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -122,6 +142,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sign-in/otp'
     | '/api/auth/$'
+    | '/api/pictures/$hash'
+    | '/api/shared/$token/$hash'
   id:
     | '__root__'
     | '/'
@@ -133,6 +155,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sign-in_/otp'
     | '/api/auth/$'
+    | '/api/pictures/$hash'
+    | '/api/shared/$token/$hash'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -145,6 +169,8 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SignInOtpRoute: typeof SignInOtpRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiPicturesHashRoute: typeof ApiPicturesHashRoute
+  ApiSharedTokenHashRoute: typeof ApiSharedTokenHashRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -212,6 +238,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/pictures/$hash': {
+      id: '/api/pictures/$hash'
+      path: '/api/pictures/$hash'
+      fullPath: '/api/pictures/$hash'
+      preLoaderRoute: typeof ApiPicturesHashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/shared/$token/$hash': {
+      id: '/api/shared/$token/$hash'
+      path: '/api/shared/$token/$hash'
+      fullPath: '/api/shared/$token/$hash'
+      preLoaderRoute: typeof ApiSharedTokenHashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -225,6 +265,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SignInOtpRoute: SignInOtpRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiPicturesHashRoute: ApiPicturesHashRoute,
+  ApiSharedTokenHashRoute: ApiSharedTokenHashRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

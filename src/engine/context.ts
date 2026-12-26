@@ -234,5 +234,5 @@ function woodType(c: Ctx, inl: Inline[], w: number, h: number, max: number, min:
 }
 
 function plainTitle(c: Ctx, inl: Inline[], w: number, h: number, max: number, min: number, style?: Partial<TextStyle>): Set | null {
-  return fitTitle(c, inl, w, h, max, { min, justify: false, lines: 9, style: { ...style, lh: 0.96 } });
+  return fitTitle(c, inl, w, h, max, { min, justify: false, lines: 9, style: { ...style, lh: 0.96, flush: true } });
 }
